@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WankaPark · Centro de Control de Estacionamiento — MPH Huancayo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#081d36; --bg2:#0b2545; --panel:#0f2c52; --panel2:#123362; --line:#1d456f;
+    --cyan:#7ef0e0; --teal:#3ba7c4; --gold:#ffd166;
+    --free:#34d399; --occ:#fb7185; --warn:#fbbf24; --rigida:#a855f7;
+    --ink:#eaf1f8; --muted:#8aa0b8; --muted2:#5f7791;
+    --display:"Space Grotesk",system-ui,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --body:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #103a63 0%, transparent 55%),
+      radial-gradient(900px 500px at -5% 110%, #0d2c52 0%, transparent 50%),
+      var(--bg);
+    color:var(--ink); font-family:var(--body); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1480px;margin:0 auto;padding:18px 22px 40px;}
+
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:14px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .glyph{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#1b6e8c,#0a7d4d);
+    display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35);flex:none;}
+  .glyph svg{width:26px;height:26px;}
+  .brand h1{font-family:var(--display);font-size:21px;font-weight:700;margin:0;letter-spacing:.3px;}
+  .brand h1 b{color:var(--cyan);}
+  .brand p{margin:1px 0 0;font-size:12px;color:var(--muted);letter-spacing:.2px;}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+  .live{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--free);
+    background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);padding:6px 12px;border-radius:20px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--free);box-shadow:0 0 0 0 rgba(52,211,153,.6);
+    animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55);}70%{box-shadow:0 0 0 9px rgba(52,211,153,0);}100%{box-shadow:0 0 0 0 rgba(52,211,153,0);}}
+  .clock{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--ink);letter-spacing:1px;text-align:right;}
+  .clock small{display:block;font-size:10px;color:var(--muted);letter-spacing:.5px;font-weight:500;}
+  .btn{font-family:var(--body);font-size:13px;font-weight:600;color:var(--ink);background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;transition:.15s;}
+  .btn:hover{border-color:var(--teal);}
+  .btn.active{background:var(--gold);color:#1a1a1a;border-color:var(--gold);}
+  .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px;}
+  .kpi{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;}
+  .kpi .lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;}
+  .kpi .val{font-family:var(--mono);font-size:29px;font-weight:600;line-height:1;}
+  .kpi .sub{font-size:11px;color:var(--muted2);margin-top:6px;}
+  .kpi .ico{position:absolute;right:12px;top:12px;opacity:.5;}
+  .kpi .ico svg{width:18px;height:18px;}
+  .flash{animation:flash .6s ease;}
+  @keyframes flash{0%{background:rgba(126,240,224,.18);}100%{background:transparent;}}
+
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start;}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:18px;}
+  .panel h2{font-family:var(--display);font-size:15px;font-weight:600;margin:0 0 2px;display:flex;align-items:center;gap:9px;}
+  .panel .ph-sub{font-size:11.5px;color:var(--muted);margin:0 0 14px;}
+  .pill{font-family:var(--mono);font-size:11px;padding:2px 9px;border-radius:20px;margin-left:auto;}
+  .pill.t{background:rgba(126,240,224,.12);color:var(--cyan);border:1px solid rgba(126,240,224,.25);}
+
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:10px;}
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block;}
+
+  .zones{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .zone{background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:13px 14px;cursor:pointer;transition:.15s;}
+  .zone:hover{border-color:var(--teal);transform:translateY(-2px);}
+  .zone.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
+  .zone-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .zone-name{font-size:13.5px;font-weight:600;color:var(--ink);}
+  .zone-occ{font-family:var(--mono);font-size:19px;font-weight:600;}
+  .matrix{display:grid;gap:3px;margin:6px 0 9px;}
+  .cell{aspect-ratio:1;border-radius:2.5px;background:var(--free);transition:background .35s;}
+  .cell[data-s="1"]{background:var(--occ);}
+  .cell[data-s="r"]{background:var(--rigida);}
+  .cell[data-s="b"]{background:var(--warn);}
+  .cell.chg{animation:cellflash .5s;}
+  @keyframes cellflash{0%{transform:scale(1.35);}100%{transform:scale(1);}}
+  .zone-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono);}
+  .zone-foot b{color:var(--gold);font-weight:600;}
+
+  .map{position:relative;width:100%;height:230px;background:
+      linear-gradient(0deg,rgba(29,69,111,.35) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(29,69,111,.35) 1px,transparent 1px);
+    background-size:34px 34px;border-radius:12px;border:1px solid var(--line);overflow:hidden;}
+  .river{position:absolute;left:-5%;right:-5%;top:62%;height:16px;background:linear-gradient(90deg,#0e3a55,#11506e);transform:rotate(-3deg);opacity:.55;}
+  .pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2;}
+  .pin .bub{font-family:var(--mono);font-weight:600;font-size:11px;color:#06202f;padding:3px 7px;border-radius:9px;white-space:nowrap;box-shadow:0 3px 9px rgba(0,0,0,.4);text-align:center;}
+  .pin .stem{width:2px;height:9px;background:rgba(255,255,255,.35);}
+  .pin .lbl{font-size:9.5px;color:var(--muted);margin-top:2px;white-space:nowrap;background:rgba(8,29,54,.72);padding:1px 5px;border-radius:5px;}
+
+  .bars{display:flex;flex-direction:column;gap:11px;}
+  .bar-row{display:grid;grid-template-columns:118px 1fr 76px;align-items:center;gap:10px;font-size:12px;}
+  .bar-row .nm{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{height:13px;background:rgba(255,255,255,.05);border-radius:7px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:7px;background:linear-gradient(90deg,#1b6e8c,var(--cyan));transition:width .6s;}
+  .bar-row .amt{font-family:var(--mono);font-weight:600;color:var(--gold);text-align:right;}
+
+  .feed{display:flex;flex-direction:column;gap:9px;max-height:280px;overflow-y:auto;padding-right:4px;}
+  .feed::-webkit-scrollbar{width:7px;} .feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;}
+  .ev{display:flex;gap:11px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);
+    border-radius:10px;padding:9px 11px;animation:slidein .35s ease;}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+  .ev .ed{width:9px;height:9px;border-radius:50%;margin-top:4px;flex:none;}
+  .ev .et{flex:1;font-size:12.5px;line-height:1.35;}
+  .ev .et b{color:var(--ink);}
+  .ev .et small{display:block;color:var(--muted2);font-family:var(--mono);font-size:10.5px;margin-top:2px;}
+  .ev.warn .ed{background:var(--warn);} .ev.viol .ed{background:var(--rigida);}
+  .ev.info .ed{background:var(--teal);} .ev.ok .ed{background:var(--free);}
+
+  canvas{width:100%;height:170px;display:block;}
+
+  footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted2);}
+  footer .stack span{color:var(--muted);}
+
+  @media (max-width:1080px){ .kpis{grid-template-columns:repeat(3,1fr);} .grid{grid-template-columns:1fr;} }
+  @media (max-width:560px){ .kpis{grid-template-columns:repeat(2,1fr);} .zones{grid-template-columns:1fr;} .clock{font-size:18px;} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 21V4.5C6 3.7 6.7 3 7.5 3H13a5.5 5.5 0 0 1 0 11H10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand">
+        <h1>Wanka<b>Park</b> · Centro de Control</h1>
+        <p>Gestión de estacionamiento en vía pública · Municipalidad Provincial de Huancayo</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <button class="btn" id="rushBtn" aria-pressed="false">Simular hora punta</button>
+      <div class="live"><span class="dot"></span> EN VIVO · LoRaWAN</div>
+      <div class="clock"><span id="clock">--:--:--</span><small id="date">Huancayo, Perú</small></div>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Indicadores clave">
+    <div class="kpi"><div class="lab">Ocupación global</div><div class="val" id="k-occ" style="color:var(--cyan)">0%</div><div class="sub" id="k-occ-sub">— de 300 plazas</div>
+      <span class="ico" style="color:var(--cyan)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z"/></svg></span></div>
+    <div class="kpi"><div class="lab">Plazas ocupadas</div><div class="val" id="k-busy" style="color:var(--occ)">0</div><div class="sub">en tiempo real</div></div>
+    <div class="kpi"><div class="lab">Plazas libres</div><div class="val" id="k-free" style="color:var(--free)">0</div><div class="sub">disponibles ahora</div></div>
+    <div class="kpi"><div class="lab">Ingresos de hoy</div><div class="val" id="k-rev" style="color:var(--gold)">S/. 0</div><div class="sub">estacionamiento tarifado</div></div>
+    <div class="kpi"><div class="lab">Vehículos hoy</div><div class="val" id="k-veh">0</div><div class="sub">detecciones de ingreso</div></div>
+    <div class="kpi"><div class="lab">Alertas activas</div><div class="val" id="k-alert" style="color:var(--warn)">0</div><div class="sub">infracciones + sensores</div></div>
+  </section>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>Mapa de zonas — núcleo comercial de Huancayo <span class="pill t" id="map-pill">6 zonas</span></h2>
+        <p class="ph-sub">El color de cada punto refleja la ocupación actual. Haz clic para enfocar una zona.</p>
+        <div class="map" id="map"></div>
+      </div>
+      <div class="panel">
+        <h2>Ocupación por zona <span class="pill t">300 sensores LoRaWAN</span></h2>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--free)"></i> Libre</span>
+          <span><i class="sw" style="background:var(--occ)"></i> Ocupada</span>
+          <span><i class="sw" style="background:var(--rigida)"></i> Zona rígida (infracción)</span>
+          <span><i class="sw" style="background:var(--warn)"></i> Sensor batería baja</span>
+        </div>
+        <div class="zones" id="zones"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Ocupación en el tiempo</h2>
+        <p class="ph-sub">Porcentaje de ocupación global (últimos minutos)</p>
+        <canvas id="chart" width="600" height="170"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Ingresos por zona — hoy</h2>
+        <p class="ph-sub">Recaudación acumulada por estacionamiento tarifado</p>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="panel">
+        <h2>Alertas y eventos <span class="pill t" id="feed-pill">en vivo</span></h2>
+        <p class="ph-sub">Infracciones en zonas rígidas y estado de la red de sensores</p>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="stack">Arquitectura: <span>Sensores de plaza → Gateways LoRaWAN (AS923-1) → ChirpStack → Node-RED → este panel</span></div>
+    <div>WankaPark · Prototipo de demostración · datos simulados en tiempo real · 2026</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ZONES = [
+    {id:'real',     name:'Calle Real – Centro',    short:'C. Real Centro', total:70, base:0.62, tar:3.0, x:30, y:32},
+    {id:'plaza',    name:'Plaza Constitución',     short:'Plaza Const.',   total:40, base:0.70, tar:3.0, x:54, y:22},
+    {id:'mayor',    name:'Mercado Mayorista',      short:'M. Mayorista',   total:55, base:0.80, tar:2.5, x:75, y:40},
+    {id:'giraldez', name:'Av. Giráldez',           short:'Av. Giráldez',   total:45, base:0.48, tar:2.0, x:44, y:54},
+    {id:'tambo',    name:'Calle Real – El Tambo',   short:'Real (Tambo)',   total:50, base:0.58, tar:2.5, x:20, y:72},
+    {id:'ancash',   name:'Jr. Ancash – M. Modelo',  short:'Jr. Ancash',     total:40, base:0.66, tar:2.0, x:68, y:74}
+  ];
+  var bays=[], byZone={}, demand=1.0, rush=false, ingresos=4820, vehiculos=1846, revByZone={};
+  ZONES.forEach(function(z){
+    byZone[z.id]=[]; revByZone[z.id]= Math.round(z.total*z.base*z.tar*5.2);
+    for(var i=0;i<z.total;i++){
+      var rigida = (i%17===5);
+      var b={id:z.id+'-'+(i+1), zone:z.id, occ:Math.random()<z.base, rigida:rigida, batt:false};
+      bays.push(b); byZone[z.id].push(b);
+    }
+  });
+  for(var s=0;s<3;s++){ bays[Math.floor(Math.random()*bays.length)].batt=true; }
+
+  var zonesEl=document.getElementById('zones'), mapEl=document.getElementById('map'),
+      cellRefs={}, selZone=null;
+
+  ZONES.forEach(function(z){
+    var card=document.createElement('div'); card.className='zone'; card.dataset.zone=z.id; card.tabIndex=0;
+    card.setAttribute('role','button'); card.setAttribute('aria-label','Enfocar '+z.name);
+    var cols=Math.min(16, Math.max(10, Math.ceil(Math.sqrt(z.total)*1.7)));
+    card.innerHTML =
+      '<div class="zone-top"><span class="zone-name">'+z.name+'</span><span class="zone-occ" id="zo-'+z.id+'">0%</span></div>'+
+      '<div class="matrix" id="mx-'+z.id+'" style="grid-template-columns:repeat('+cols+',1fr)"></div>'+
+      '<div class="zone-foot"><span id="zf-'+z.id+'">0 / '+z.total+' ocupadas</span><span>S/. <b id="zr-'+z.id+'">0</b> · S/.'+z.tar.toFixed(1)+'/h</span></div>';
+    zonesEl.appendChild(card);
+    var mx=document.getElementById('mx-'+z.id); cellRefs[z.id]=[];
+    byZone[z.id].forEach(function(b){
+      var c=document.createElement('div'); c.className='cell'; c.title=b.id; mx.appendChild(c); cellRefs[z.id].push(c);
+    });
+    card.addEventListener('click',function(){ focusZone(z.id); });
+    card.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();focusZone(z.id);} });
+
+    var pin=document.createElement('div'); pin.className='pin'; pin.style.left=z.x+'%'; pin.style.top=z.y+'%'; pin.dataset.zone=z.id;
+    pin.innerHTML='<div class="bub" id="pb-'+z.id+'">0%</div><div class="stem"></div><div class="lbl">'+z.short+'</div>';
+    pin.addEventListener('click',function(){ focusZone(z.id); });
+    mapEl.appendChild(pin);
+  });
+  var river=document.createElement('div'); river.className='river'; mapEl.appendChild(river);
+
+  function focusZone(id){
+    selZone = (selZone===id)? null : id;
+    var cards=document.querySelectorAll('.zone');
+    for(var i=0;i<cards.length;i++){ cards[i].classList.toggle('sel', cards[i].dataset.zone===selZone); }
+    var card=document.querySelector('.zone[data-zone="'+selZone+'"]');
+    if(card) card.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+
+  var feedEl=document.getElementById('feed'), feed=[];
+  function pushEvent(kind,text){
+    var t=new Date();
+    feed.unshift({kind:kind,text:text,time:t.toLocaleTimeString('es-PE',{hour12:false})});
+    if(feed.length>40) feed.pop();
+    renderFeed();
+  }
+  function renderFeed(){
+    feedEl.innerHTML='';
+    feed.forEach(function(e){
+      var d=document.createElement('div'); d.className='ev '+e.kind;
+      d.innerHTML='<span class="ed"></span><div class="et">'+e.text+'<small>'+e.time+'</small></div>';
+      feedEl.appendChild(d);
+    });
+  }
+  pushEvent('info','Sistema iniciado · 6 gateways y 300 sensores en línea.');
+
+  function fmt(n){ return n.toLocaleString('es-PE'); }
+  function setText(id,v){ var el=document.getElementById(id); if(el && el.textContent!==v){ el.textContent=v; } }
+
+  function pickRandom(arr,test){
+    var pool=arr.filter(test); if(!pool.length) return null; return pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  var lastViol={};
+  function arrival(b){
+    vehiculos++;
+    if(b.rigida){
+      var z=ZONES.filter(function(zz){return zz.id===b.zone;})[0];
+      var now=Date.now();
+      if(!lastViol[b.id] || now-lastViol[b.id]>15000){
+        lastViol[b.id]=now;
+        pushEvent('viol','<b>Infracción:</b> vehículo en zona rígida — '+z.name+' ('+b.id+'). Notificado a fiscalización.');
+      }
+    }
+  }
+
+  function tick(){
+    var target = rush ? 1.28 : 1.0;
+    demand += (target-demand)*0.12 + (Math.random()-0.5)*0.04;
+
+    ZONES.forEach(function(z){
+      var list=byZone[z.id];
+      var targetOcc=Math.max(0.04, Math.min(0.97, z.base*demand));
+      var targetCount=Math.round(z.total*targetOcc);
+      var current=list.filter(function(b){return b.occ;}).length;
+      var diff=targetCount-current;
+      var step=Math.max(0,Math.min(Math.abs(diff),5));
+      for(var i=0;i<step;i++){
+        if(diff>0){ var f=pickRandom(list,function(b){return !b.occ;}); if(f){ f.occ=true; arrival(f);} }
+        else { var o=pickRandom(list,function(b){return b.occ;}); if(o){ o.occ=false; } }
+      }
+      for(var c=0;c<2;c++){
+        var o2=pickRandom(list,function(b){return b.occ;}); var f2=pickRandom(list,function(b){return !b.occ;});
+        if(o2&&f2){ o2.occ=false; f2.occ=true; arrival(f2); }
+      }
+      var occCount=list.filter(function(b){return b.occ;}).length;
+      var inc=occCount*(z.tar/60)*2;
+      revByZone[z.id]+=inc; ingresos+=inc;
+    });
+
+    if(Math.random()<0.06){
+      var b1=pickRandom(bays,function(x){return !x.batt;});
+      if(b1){ b1.batt=true; pushEvent('warn','Sensor <b>'+b1.id+'</b> reporta batería baja — programar mantenimiento.'); }
+    }
+    if(Math.random()<0.04){
+      var fixed=pickRandom(bays,function(x){return x.batt;});
+      if(fixed){ fixed.batt=false; pushEvent('ok','Sensor <b>'+fixed.id+'</b> repuesto · operativo nuevamente.'); }
+    }
+    render();
+  }
+
+  var history=[], maxHist=60;
+  function render(){
+    var totalOcc=0, alerts=0;
+    ZONES.forEach(function(z){
+      var list=byZone[z.id], occ=0;
+      cellRefs[z.id].forEach(function(cell,idx){
+        var b=list[idx]; var ns = b.occ ? (b.rigida?'r':'1') : (b.batt?'b':'0');
+        if(b.occ) occ++;
+        if(b.rigida && b.occ) alerts++;
+        if(b.batt) alerts++;
+        var cur=cell.getAttribute('data-s')||'0';
+        if(cur!==ns){ cell.setAttribute('data-s',ns); cell.classList.remove('chg'); void cell.offsetWidth; cell.classList.add('chg'); }
+      });
+      totalOcc+=occ;
+      var pct=Math.round(occ/z.total*100);
+      var occEl=document.getElementById('zo-'+z.id);
+      occEl.textContent=pct+'%'; occEl.style.color = pct>=85?'var(--occ)':pct>=60?'var(--gold)':'var(--free)';
+      setText('zf-'+z.id, occ+' / '+z.total+' ocupadas');
+      setText('zr-'+z.id, fmt(Math.round(revByZone[z.id])));
+      var pb=document.getElementById('pb-'+z.id);
+      pb.textContent=pct+'%';
+      pb.style.background = pct>=85?'#fb7185':pct>=60?'#ffd166':'#34d399';
+      pb.style.minWidth=(34+Math.round(pct/100*20))+'px';
+    });
+
+    var globalPct=Math.round(totalOcc/300*100);
+    setText('k-occ', globalPct+'%');
+    setText('k-occ-sub', totalOcc+' de 300 plazas');
+    setText('k-busy', fmt(totalOcc));
+    setText('k-free', fmt(300-totalOcc));
+    setText('k-rev', 'S/. '+fmt(Math.round(ingresos)));
+    setText('k-veh', fmt(vehiculos));
+    setText('k-alert', fmt(alerts));
+
+    renderBars();
+    history.push(globalPct); if(history.length>maxHist) history.shift();
+    drawChart();
+  }
+
+  var barsEl=document.getElementById('bars');
+  function renderBars(){
+    var arr=ZONES.map(function(z){return {name:z.name,val:revByZone[z.id]};}).sort(function(a,b){return b.val-a.val;});
+    var max=Math.max.apply(null,arr.map(function(a){return a.val;}))||1;
+    barsEl.innerHTML='';
+    arr.forEach(function(a){
+      var row=document.createElement('div'); row.className='bar-row';
+      row.innerHTML='<div class="nm">'+a.name+'</div>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+(a.val/max*100)+'%"></div></div>'+
+        '<div class="amt">S/. '+fmt(Math.round(a.val))+'</div>';
+      barsEl.appendChild(row);
+    });
+  }
+
+  var cv=document.getElementById('chart'), ctx=cv.getContext('2d');
+  function resizeCanvas(){ var r=cv.getBoundingClientRect(); cv.width=Math.max(300,r.width)*2; cv.height=170*2; ctx.setTransform(2,0,0,2,0,0); }
+  window.addEventListener('resize',function(){ resizeCanvas(); drawChart(); }); resizeCanvas();
+  function drawChart(){
+    var w=cv.width/2, h=cv.height/2, pad=26;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(29,69,111,.5)'; ctx.lineWidth=1; ctx.font='10px IBM Plex Mono, monospace'; ctx.fillStyle='#5f7791';
+    for(var g=0;g<=100;g+=25){
+      var y=h-pad-(g/100)*(h-pad*1.4);
+      ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-6,y); ctx.stroke();
+      ctx.fillText(g+'%', 2, y+3);
+    }
+    if(history.length<2) return;
+    var n=history.length, dx=(w-pad-8)/(maxHist-1);
+    function px(i){ return pad+i*dx; }
+    function py(v){ return h-pad-(v/100)*(h-pad*1.4); }
+    ctx.beginPath(); ctx.moveTo(px(0),py(history[0]));
+    for(var i=1;i<n;i++) ctx.lineTo(px(i),py(history[i]));
+    ctx.lineTo(px(n-1),h-pad); ctx.lineTo(px(0),h-pad); ctx.closePath();
+    var grad=ctx.createLinearGradient(0,0,0,h); grad.addColorStop(0,'rgba(126,240,224,.30)'); grad.addColorStop(1,'rgba(126,240,224,0)');
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(px(0),py(history[0]));
+    for(var j=1;j<n;j++) ctx.lineTo(px(j),py(history[j]));
+    ctx.strokeStyle='#7ef0e0'; ctx.lineWidth=2.2; ctx.lineJoin='round'; ctx.stroke();
+    var lx=px(n-1), ly=py(history[n-1]);
+    ctx.beginPath(); ctx.arc(lx,ly,4,0,7); ctx.fillStyle='#7ef0e0'; ctx.fill();
+    ctx.fillStyle='#eaf1f8'; ctx.font='600 12px IBM Plex Mono, monospace';
+    ctx.fillText(history[n-1]+'%', Math.min(lx+6,w-34), ly-6);
+  }
+
+  function tickClock(){
+    var d=new Date();
+    setText('clock', d.toLocaleTimeString('es-PE',{hour12:false}));
+    var de=document.getElementById('date');
+    de.textContent = d.toLocaleDateString('es-PE',{weekday:'short',day:'2-digit',month:'short'})+' · Huancayo';
+  }
+  tickClock(); setInterval(tickClock,1000);
+
+  var rushBtn=document.getElementById('rushBtn');
+  rushBtn.addEventListener('click',function(){
+    rush=!rush; rushBtn.classList.toggle('active',rush); rushBtn.setAttribute('aria-pressed',String(rush));
+    rushBtn.textContent = rush ? 'Hora punta activa' : 'Simular hora punta';
+    pushEvent(rush?'warn':'info', rush
+      ? '<b>Hora punta:</b> aumento de demanda detectado en el centro.'
+      : 'Demanda normalizada · fin de hora punta.');
+  });
+
+  render();
+  setInterval(tick, 2000);
+})();
+</script>
+</body>
+</html>
